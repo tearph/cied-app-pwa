@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>CIED App – Offline Preview</title>
+<style>
+  :root { --bg:#f7f7f8; --card:#fff; --text:#111; --muted:#6b7280; }
+  body { margin:0; font-family: -apple-system, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--text);}
+  .wrap { max-width: 960px; margin:0 auto; padding:16px; }
+  .row { display:grid; grid-template-columns: 1fr; gap:16px; }
+  @media (min-width: 768px) { .row2 { grid-template-columns: 1fr 1fr; } }
+  .card { background:var(--card); border:1px solid #e5e7eb; border-radius:16px; padding:16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .title { font-weight:700; font-size:20px; margin:0 0 8px 0; }
+  .pill { border-radius:999px; padding:4px 8px; font-size:12px; font-weight:600; display:inline-block; }
+  .ok { background:#dcfce7; color:#166534; }
+  .warn { background:#fef9c3; color:#854d0e; }
+  .cond { background:#dbeafe; color:#1e40af; }
+  .ban { background:#fee2e2; color:#991b1b; }
+  .unk { background:#f3f4f6; color:#374151; }
+  .btn { border-radius:12px; padding:10px 14px; border:1px solid #e5e7eb; background:#fff; }
+  .btn.primary { background:#111; color:#fff; border-color:#111; }
+  .muted { color:var(--muted); font-size:12px; }
+  input { width:100%; padding:10px 12px; border:1px solid #e5e7eb; border-radius:12px; font-size:16px; }
+  .list li { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed #eee; }
+  .list li:last-child { border-bottom:none; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><b>CIED App – Preview offline</b> <span class="muted">v0.2</span></div>
+    <nav class="tabs">
+      <button class="btn" onclick="show('on')">Onboarding</button>
+      <button class="btn" onclick="show('dev')" id="tab-dev" disabled>Scheda dispositivo</button>
+      <button class="btn" onclick="show('card')" id="tab-card" disabled>Tessera d’emergenza</button>
+    </nav>
+  </header>
+
+  <div id="on" class="screen">
+    <div class="card">
+      <div class="title">Disclaimer e consenso</div>
+      <p class="muted">Informazioni educative. Non sostituiscono IFU o parere medico. App <b>offline-only</b>. Nessun invio dati.</p>
+      <label><input type="checkbox" id="agree"> Ho letto e accetto</label>
+    </div>
+
+    <div class="card">
+      <div class="title">Inserisci i tuoi dati minimi</div>
+      <div class="row row2">
+        <div>
+          <div class="muted">Codice Fiscale</div>
+          <input id="cf" maxlength="16" placeholder="RSSMRA87A16F158X" oninput="cfUpper(this)"/>
+          <div class="muted">Solo per tessera d’emergenza salvata sul telefono.</div>
+        </div>
+        <div>
+          <div class="muted">Modello dal cartellino</div>
+          <input id="q" placeholder="es. Medtronic Azure XT DR MRI" oninput="searchModels()"/>
+          <div class="tabs" style="margin-top:8px">
+            <button class="btn" onclick="demoQR()">Scansiona QR (demo)</button>
+            <button class="btn" onclick="demoOCR()">OCR foto cartellino (demo)</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="muted">Suggerimenti modello</div>
+        <div id="suggest"></div>
+      </div>
+      <div id="err" class="muted" style="color:#991b1b; margin-top:8px"></div>
+      <div style="margin-top:12px" class="tabs">
+        <button class="btn primary" onclick="goDevice()">Vai al mio dispositivo</button>
+        <button class="btn" onclick="resetAll()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dev" class="screen" style="display:none">
+    <div class="card">
+      <div class="title" id="dev-title"></div>
+      <div class="muted"><span id="dev-type"></span> • Anno: <span id="dev-year"></span> • <span class="pill cond" id="dev-mri"></span> <span class="muted" id="dev-field"></span></div>
+    </div>
+
+    <div class="row row2">
+      <div class="card">
+        <div class="title">Casa / Elettrodomestici</div>
+        <ul class="list" id="list-home"></ul>
+      </div>
+      <div class="card">
+        <div class="title">Utensili / Power tools</div>
+        <ul class="list" id="list-tools"></ul>
+      </div>
+      <div class="card">
+        <div class="title">Estetica / Elettromedicale</div>
+        <ul class="list" id="list-aes"></ul>
+      </div>
+      <div class="card">
+        <div class="title">Procedure mediche</div>
+        <ul class="list" id="list-med"></ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title">RM – Quick card</div>
+      <div><b>Campo:</b> <span id="mri-field"></span></div>
+      <div><b>Condizioni:</b> <span id="mri-cond"></span></div>
+      <div class="muted" style="margin-top:8px">Riferimenti: <span id="refs"></span></div>
+    </div>
+  </div>
+
+  <div id="card" class="screen" style="display:none">
+    <div class="card">
+      <div class="title">Tessera d’emergenza – Anteprima (locale)</div>
+      <div class="row row2">
+        <div>
+          <div><b>Codice Fiscale</b>: <span id="out-cf">—</span></div>
+          <div><b>Data impianto</b>: 2024-02-12</div>
+          <div><b>Centro</b>: AO Papardo – Cardiologia</div>
+          <div><b>Tel h24</b>: +39 090 000 000</div>
+        </div>
+        <div>
+          <div><b>Dispositivo</b>: <span id="out-dev"></span></div>
+          <div><b>Tipo</b>: <span id="out-type"></span></div>
+          <div><b>MRI</b>: <span id="out-mri"></span></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="muted">QR CODE – payload JSON (solo locale)</div>
+        <canvas id="qr" width="180" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <footer class="muted" style="margin-top:16px">Informazioni educative, non sostituiscono parere medico. Verificare sempre IFU ufficiali. Offline-only.</footer>
+</div>
+
+<script>
+const seed = {data: {"version": "0.2", "last_review": "2025-08-20", "models": [{"manufacturer": "Medtronic", "family": "Azure", "model": "Azure XT DR MRI", "device_type": "PM", "release_year": 2019, "mri": {"label": "MR Conditional", "field_strength": "1.5T/3T", "conditions": "Seguire IFU; modalità MRI; SAR per IFU"}, "compatibility": {"home_appliances": [{"item": "Forno a microonde", "status": "consentito", "notes": "Uso normale"}, {"item": "Piano a induzione", "status": "condizionato", "notes": ">= 30 cm; non appoggiare torace"}], "power_tools": [{"item": "Trapano", "status": "attenzione", "notes": "Preferire a batteria"}], "aesthetic_devices": [{"item": "Diatermia/TECAR", "status": "controindicato", "notes": "Default"}], "medical_procedures": [{"item": "RM", "status": "condizionato", "notes": "Protocollo IFU"}]}, "references": [{"type": "IFU", "citation": "Medtronic Azure MRI SureScan IFU", "url": "https://manuals.medtronic.com/"}]}, {"manufacturer": "Abbott", "family": "Assurity MRI", "model": "2272", "device_type": "PM", "release_year": 2017, "mri": {"label": "MR Conditional", "field_strength": "1.5T/3T", "conditions": "MRI-Ready Systems Manual"}, "compatibility": {"home_appliances": [{"item": "Cuffie magnetiche", "status": "attenzione", "notes": ">=15–30 cm"}], "aesthetic_devices": [{"item": "TENS/EMS", "status": "condizionato", "notes": "Elettrodi lontani"}], "medical_procedures": [{"item": "RM", "status": "condizionato", "notes": "Seguire MRI-Ready"}]}, "references": [{"type": "LG", "citation": "Abbott MRI-Ready Manual", "url": "https://manuals.eifu.abbott/"}]}, {"manufacturer": "Boston Scientific", "family": "Accolade MRI", "model": "L331", "device_type": "PM", "release_year": 2015, "mri": {"label": "MR Conditional", "field_strength": "1.5T/3T", "conditions": "ImageReady"}, "compatibility": {"home_appliances": [{"item": "Piano a induzione", "status": "condizionato", "notes": ">=30 cm"}], "aesthetic_devices": [{"item": "Diatermia", "status": "controindicato", "notes": "Default"}], "medical_procedures": [{"item": "RM", "status": "condizionato", "notes": "Protocollo ImageReady"}]}, "references": [{"type": "IFU", "citation": "Brady Pacer Technical Manual", "url": "https://www.bostonscientific.com/"}]}, {"manufacturer": "Biotronik", "family": "Edora", "model": "Edora 8 DR-T", "device_type": "PM", "release_year": 2017, "mri": {"label": "MR Conditional", "field_strength": "1.5T/3T", "conditions": "ProMRI"}, "compatibility": {"home_appliances": [{"item": "Altoparlanti/magneti", "status": "attenzione", "notes": ">=15–30 cm"}], "aesthetic_devices": [{"item": "RF estetica", "status": "attenzione", "notes": "Cautela"}]}, "references": [{"type": "IFU", "citation": "Edora 8 Manual", "url": "https://manuals.biotronik.com/"}]}, {"manufacturer": "MicroPort", "family": "KORA", "model": "KORA 250 DR", "device_type": "PM", "release_year": 2014, "mri": {"label": "MR Conditional", "field_strength": "1.5T", "conditions": "Per IFU"}, "compatibility": {"aesthetic_devices": [{"item": "Diatermia", "status": "controindicato", "notes": "Default"}]}, "references": [{"type": "IFU", "citation": "KORA 250 IFU", "url": "https://microport.com/"}]}]}};
+let state = { agree:false, cf:"", selected:null };
+
+function cfUpper(el){ el.value = el.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase(); }
+
+function statusPill(status){
+  const map = {"consentito":"ok","attenzione":"warn","condizionato":"cond","controindicato":"ban"};
+  const c = map[status]||"unk";
+  return `<span class="pill ${c}">${status}</span>`;
+}
+
+function renderSuggest(list){
+  const box = document.getElementById('suggest');
+  box.innerHTML = list.map(m => `<button class="btn" style="margin:4px" onclick='pick(${JSON.stringify(m)})'>${m.family} – ${m.model}<br><span class="muted">${m.manufacturer} • ${m.device_type} • MRI: ${m.mri.label}</span></button>`).join('');
+}
+
+function searchModels(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const m = seed.data.models;
+  if(!q){ renderSuggest(m.slice(0,6)); return; }
+  const res = m.filter(x => (`${x.manufacturer} ${x.family} ${x.model}`.toLowerCase().includes(q))).slice(0,10);
+  renderSuggest(res);
+}
+
+function pick(m){
+  state.selected = m;
+  document.getElementById('q').value = `${m.manufacturer} ${m.family} ${m.model}`;
+  document.getElementById('tab-dev').disabled = false;
+  document.getElementById('tab-card').disabled = false;
+}
+
+function demoQR(){
+  const m = seed.data.models.find(x => x.family.includes('Azure')) || seed.data.models[0];
+  pick(m);
+}
+function demoOCR(){
+  const m = seed.data.models.find(x => x.manufacturer==='Abbott') || seed.data.models[0];
+  pick(m);
+}
+
+function show(id){
+  ['on','dev','card'].forEach(s => document.getElementById(s).style.display = (s===id?'block':'none'));
+}
+
+function goDevice(){
+  const err = document.getElementById('err');
+  err.textContent = '';
+  state.agree = document.getElementById('agree').checked;
+  state.cf = document.getElementById('cf').value.trim().toUpperCase();
+  if(!state.agree){ err.textContent='Accetta il disclaimer'; return; }
+  if(!/^[A-Z0-9]{16}$/.test(state.cf)){ err.textContent='Codice Fiscale non valido (16 caratteri alfanumerici)'; return; }
+  if(!state.selected){ err.textContent='Seleziona il modello dal cartellino'; return; }
+  fillDevice();
+  show('dev');
+}
+
+function fillList(id, arr){
+  const ul = document.getElementById(id);
+  if(!arr || !arr.length){ ul.innerHTML = '<li class="muted">Nessuna voce</li>'; return; }
+  ul.innerHTML = arr.map(c => '<li><span>'+c.item+'</span>'+statusPill(c.status)+'</li>').join('');
+}
+
+function fillDevice(){
+  const m = state.selected;
+  document.getElementById('dev-title').textContent = `${m.manufacturer} • ${m.family} – ${m.model}`;
+  document.getElementById('dev-type').textContent = m.device_type;
+  document.getElementById('dev-year').textContent = m.release_year;
+  document.getElementById('dev-mri').textContent = `MRI: ${m.mri.label}`;
+  document.getElementById('dev-field').textContent = m.mri.field_strength || '';
+  fillList('list-home', m.compatibility.home_appliances);
+  fillList('list-tools', m.compatibility.power_tools);
+  fillList('list-aes', m.compatibility.aesthetic_devices);
+  fillList('list-med', m.compatibility.medical_procedures);
+  document.getElementById('mri-field').textContent = m.mri.field_strength || 'per IFU';
+  document.getElementById('mri-cond').textContent = m.mri.conditions || 'per IFU';
+  document.getElementById('refs').textContent = (m.references||[]).map(r=>r.citation).join('; ');
+
+  document.getElementById('out-cf').textContent = state.cf || '—';
+  document.getElementById('out-dev').textContent = `${m.manufacturer} ${m.model}`;
+  document.getElementById('out-type').textContent = m.device_type;
+  document.getElementById('out-mri').textContent = `${m.mri.label} (${m.mri.field_strength||''})`;
+
+  makeQR(JSON.stringify({cf: state.cf, device:{man:m.manufacturer, model:m.model, type:m.device_type}}));
+}
+
+function resetAll(){
+  document.getElementById('agree').checked = false;
+  document.getElementById('cf').value = '';
+  document.getElementById('q').value = '';
+  document.getElementById('err').textContent='';
+  state = {agree:false, cf:'', selected:null};
+  document.getElementById('tab-dev').disabled = true;
+  document.getElementById('tab-card').disabled = true;
+  searchModels();
+}
+
+function makeQR(text){
+  // Placeholder bitmap pattern; not a real QR
+  const c = document.getElementById('qr');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle = '#000';
+  let h = 0; for (let i=0;i<text.length;i++) h = (h*31 + text.charCodeAt(i))>>>0;
+  const n=21; const s = Math.floor(c.width/n);
+  for(let y=0;y<n;y++){ for(let x=0;x<n;x++){ const bit = (h>>((x+y)%32)) & 1; if(((x*y+bit+h)%5)===0){ ctx.fillRect(x*s,y*s,s-1,s-1);} } }
+}
+
+window.addEventListener('load', () => {
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js'); }
+  renderSuggest(seed.data.models.slice(0,6));
+});
+</script>
+</body>
+</html>

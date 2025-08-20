@@ -1,0 +1,207 @@
+{
+  "version": "0.2",
+  "last_review": "2025-08-20",
+  "models": [
+    {
+      "manufacturer": "Medtronic",
+      "family": "Azure",
+      "model": "Azure XT DR MRI",
+      "device_type": "PM",
+      "release_year": 2019,
+      "mri": {
+        "label": "MR Conditional",
+        "field_strength": "1.5T/3T",
+        "conditions": "Seguire IFU; modalità MRI; SAR per IFU"
+      },
+      "compatibility": {
+        "home_appliances": [
+          {
+            "item": "Forno a microonde",
+            "status": "consentito",
+            "notes": "Uso normale"
+          },
+          {
+            "item": "Piano a induzione",
+            "status": "condizionato",
+            "notes": ">= 30 cm; non appoggiare torace"
+          }
+        ],
+        "power_tools": [
+          {
+            "item": "Trapano",
+            "status": "attenzione",
+            "notes": "Preferire a batteria"
+          }
+        ],
+        "aesthetic_devices": [
+          {
+            "item": "Diatermia/TECAR",
+            "status": "controindicato",
+            "notes": "Default"
+          }
+        ],
+        "medical_procedures": [
+          {
+            "item": "RM",
+            "status": "condizionato",
+            "notes": "Protocollo IFU"
+          }
+        ]
+      },
+      "references": [
+        {
+          "type": "IFU",
+          "citation": "Medtronic Azure MRI SureScan IFU",
+          "url": "https://manuals.medtronic.com/"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Abbott",
+      "family": "Assurity MRI",
+      "model": "2272",
+      "device_type": "PM",
+      "release_year": 2017,
+      "mri": {
+        "label": "MR Conditional",
+        "field_strength": "1.5T/3T",
+        "conditions": "MRI-Ready Systems Manual"
+      },
+      "compatibility": {
+        "home_appliances": [
+          {
+            "item": "Cuffie magnetiche",
+            "status": "attenzione",
+            "notes": ">=15–30 cm"
+          }
+        ],
+        "aesthetic_devices": [
+          {
+            "item": "TENS/EMS",
+            "status": "condizionato",
+            "notes": "Elettrodi lontani"
+          }
+        ],
+        "medical_procedures": [
+          {
+            "item": "RM",
+            "status": "condizionato",
+            "notes": "Seguire MRI-Ready"
+          }
+        ]
+      },
+      "references": [
+        {
+          "type": "LG",
+          "citation": "Abbott MRI-Ready Manual",
+          "url": "https://manuals.eifu.abbott/"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Boston Scientific",
+      "family": "Accolade MRI",
+      "model": "L331",
+      "device_type": "PM",
+      "release_year": 2015,
+      "mri": {
+        "label": "MR Conditional",
+        "field_strength": "1.5T/3T",
+        "conditions": "ImageReady"
+      },
+      "compatibility": {
+        "home_appliances": [
+          {
+            "item": "Piano a induzione",
+            "status": "condizionato",
+            "notes": ">=30 cm"
+          }
+        ],
+        "aesthetic_devices": [
+          {
+            "item": "Diatermia",
+            "status": "controindicato",
+            "notes": "Default"
+          }
+        ],
+        "medical_procedures": [
+          {
+            "item": "RM",
+            "status": "condizionato",
+            "notes": "Protocollo ImageReady"
+          }
+        ]
+      },
+      "references": [
+        {
+          "type": "IFU",
+          "citation": "Brady Pacer Technical Manual",
+          "url": "https://www.bostonscientific.com/"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Biotronik",
+      "family": "Edora",
+      "model": "Edora 8 DR-T",
+      "device_type": "PM",
+      "release_year": 2017,
+      "mri": {
+        "label": "MR Conditional",
+        "field_strength": "1.5T/3T",
+        "conditions": "ProMRI"
+      },
+      "compatibility": {
+        "home_appliances": [
+          {
+            "item": "Altoparlanti/magneti",
+            "status": "attenzione",
+            "notes": ">=15–30 cm"
+          }
+        ],
+        "aesthetic_devices": [
+          {
+            "item": "RF estetica",
+            "status": "attenzione",
+            "notes": "Cautela"
+          }
+        ]
+      },
+      "references": [
+        {
+          "type": "IFU",
+          "citation": "Edora 8 Manual",
+          "url": "https://manuals.biotronik.com/"
+        }
+      ]
+    },
+    {
+      "manufacturer": "MicroPort",
+      "family": "KORA",
+      "model": "KORA 250 DR",
+      "device_type": "PM",
+      "release_year": 2014,
+      "mri": {
+        "label": "MR Conditional",
+        "field_strength": "1.5T",
+        "conditions": "Per IFU"
+      },
+      "compatibility": {
+        "aesthetic_devices": [
+          {
+            "item": "Diatermia",
+            "status": "controindicato",
+            "notes": "Default"
+          }
+        ]
+      },
+      "references": [
+        {
+          "type": "IFU",
+          "citation": "KORA 250 IFU",
+          "url": "https://microport.com/"
+        }
+      ]
+    }
+  ]
+}
